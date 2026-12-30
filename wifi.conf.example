@@ -1,0 +1,3 @@
+# Copy to wifi.conf (mode 600) and fill in your WPA2 network.
+ssid=YOUR_SSID
+psk=YOUR_WPA2_PASSPHRASE

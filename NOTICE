@@ -1,0 +1,15 @@
+This repository contains a QNX Neutrino io-pkt WiFi driver for the Broadcom
+BCM43455 (CYW43455) SDIO WiFi chip on Raspberry Pi 4 (BCM2711).
+
+Portions of the SDIO host code and firmware loader (sdhc.c, wifi-probe.c,
+wifi-fwload.c) are adapted from the QNX 7.1 Raspberry Pi 5 BSP
+wifi-fwload/wifi-probe examples (Apache License 2.0).
+
+The bwfm driver sources (src/bwfm/bwfm.c, if_bwfm_qnx.c, headers and
+bwfm_chip.c) are derived from NetBSD/OpenBSD bwfm(4):
+- Copyright (c) 2010-2016 Broadcom Corporation
+- Copyright (c) 2016,2017 Patrick Wildt <patrick@blueri.se>
+ISC/BSD-2-Clause license; see the notices in the source files.
+
+QNX SDK headers/libraries, QNX binaries, Broadcom/Raspberry Pi firmware and
+real network credentials are not included in this repository.

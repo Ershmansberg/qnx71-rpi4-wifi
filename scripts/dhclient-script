@@ -1,0 +1,46 @@
+#!/bin/sh
+# Minimal IPv4 dhclient script for QNX 7.1 io-sock (no PPS / no /etc writes).
+PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin
+export PATH
+
+case "$reason" in
+    PREINIT)
+        if [ -n "$alias_ip_address" ]; then
+            ifconfig $interface inet -alias $alias_ip_address >/dev/null 2>&1
+        fi
+        ifconfig $interface inet 0.0.0.0 netmask 0.0.0.0 broadcast 255.255.255.255 up
+        ;;
+    BOUND|RENEW|REBIND|REBOOT)
+        if [ -n "$old_ip_address" ] && [ "$old_ip_address" != "$new_ip_address" ]; then
+            ifconfig $interface inet -alias $old_ip_address >/dev/null 2>&1
+        fi
+        if [ -n "$new_subnet_mask" ]; then
+            ifconfig $interface inet $new_ip_address netmask $new_subnet_mask up
+        else
+            ifconfig $interface inet $new_ip_address up
+        fi
+        if [ "$new_ip_address" != "192.168.2.131" ]; then
+            ifconfig $interface | grep 'inet 192.168.2.131 ' >/dev/null 2>&1 || \
+                ifconfig $interface inet alias 192.168.2.131 netmask 255.255.255.0 >/dev/null 2>&1
+        fi
+        if [ -n "$new_routers" ]; then
+            for r in $new_routers; do
+                route add default $r >/dev/null 2>&1
+                break
+            done
+        fi
+        if [ -n "$new_domain_name_servers" ]; then
+            : > /dev/shmem/resolv.conf.dhclient
+            for ns in $new_domain_name_servers; do
+                echo "nameserver $ns" >> /dev/shmem/resolv.conf.dhclient
+            done
+            cp /dev/shmem/resolv.conf.dhclient /dev/shmem/resolv.conf >/dev/null 2>&1
+        fi
+        ;;
+    EXPIRE|FAIL|RELEASE|STOP)
+        if [ -n "$old_ip_address" ]; then
+            ifconfig $interface inet -alias $old_ip_address >/dev/null 2>&1
+        fi
+        ;;
+esac
+exit 0

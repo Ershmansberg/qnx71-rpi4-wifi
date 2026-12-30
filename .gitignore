@@ -1,0 +1,8 @@
+out/
+logs/
+*.o
+*.so
+*.elf
+*.bin
+wifi.conf
+keys/
